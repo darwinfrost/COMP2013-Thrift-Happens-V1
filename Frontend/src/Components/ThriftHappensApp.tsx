@@ -6,9 +6,9 @@ import CheckoutContainer from "./CheckoutContainer";
 import axios from "axios";
 import FormComponent from "./FormComponent";
 
-interface ThriftHappensAppProps {
-  products: ClothingProduct[];
-}
+// interface ThriftHappensAppProps {
+//   products: ClothingProduct[];
+// }
 
 export interface ItemsContainerProps {
   products: ClothingProduct[];
@@ -26,6 +26,8 @@ export interface ItemsContainerProps {
     userQuantity: number,
     price: number,
   ) => void;
+  handleDeleteItem: (id: number) => void;
+  handleEditItem: (id:number)=> void;
 }
 
 export interface ItemsQuantity {
@@ -237,7 +239,46 @@ async function handleOnSubmit(e: SubmitEvent<HTMLFormElement>){
       });
     } catch (error) {console.log(error);}
   }
+  else{
+    try{
+      await axios.patch(`http://localhost:3000/data/${clothesArticle.id}`, clothesArticle).then((response)=>setResponseMessage(response.data.message)).then(()=>getProductsFromDB());
+            setClothesArticle({
+        id: -1,
+        name: "",
+        image: "",
+        fit: "men",
+        category: "hoodie",
+        size: "M",
+        color: "",
+        description: "",
+        price: 0,
+        quantity: 0,
+        itemQuantity: 0,
+      });
+    }catch(error){
+      console.log(error);
+    }
+  }
 }
+
+async function handleDeleteItem(id: number){
+  try{
+    await axios.delete(`http://localhost:3000/data/${id}`).then(
+      (response)=>setResponseMessage(response.data.message)).then(
+        ()=>getProductsFromDB());
+  }catch(error){
+    console.log(error);
+  }
+}
+
+
+function handleEditItem(id:number){
+  const itemToEdit: ClothingProduct = products.find((item)=>item.id === id) || {...clothesArticle};
+  
+  setClothesArticle({...itemToEdit});
+}
+
+
 
   return (
     <div>
@@ -248,6 +289,8 @@ async function handleOnSubmit(e: SubmitEvent<HTMLFormElement>){
           itemsQuantity={itemsQuantity}
           handleAdjustQuantityCounter={handleAdjustQuantityCounter}
           handleAddToCheckout={handleAddToCheckout}
+          handleDeleteItem={handleDeleteItem}
+          handleEditItem={handleEditItem}
         />
         <CheckoutContainer
           checkoutItems={checkoutItems}
